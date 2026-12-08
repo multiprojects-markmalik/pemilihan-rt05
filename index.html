@@ -1,0 +1,376 @@
+<!-- ... existing code ... -->
+  <script>
+    // URL Web App Google Apps Script sebagai API Database Spreadsheet
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzXJg7pEovCct1jEDwh9WtWPgOgr5hvvOQgSZfURGKgD02t4L6RsYu4LlY3hXBK_1W2Pw/exec";
+    const isGoogleScriptEnv = typeof google !== "undefined" && typeof google.script !== "undefined" && typeof google.script.run !== "undefined";
+    const isConnectedToApi = isGoogleScriptEnv || (GAS_API_URL && GAS_API_URL.startsWith("https://script.google.com/"));
+
+    // Dummy DB Lokal (hanya dipakai jika GAS_API_URL kosong)
+    const LOCAL_STATE = {
+      config: {
+        judul: "Pemilihan Ketua RT 05 / RW 30",
+        alamat: "Segaran, Tirtomartani, Kalasan",
+        status: "BUKA",
+        totalDpt: 4
+      },
+      candidates: [
+        {
+          noUrut: 1,
+          nama: "Bpk. Agus",
+          visi: "Mewujudkan RT 05 Segaran yang rukun, aman, asri, dan berbasis pelayanan digital.",
+          misi: "1. Pembenahan drainase & kebersihan jalan lingkungan\n2. Pemasangan CCTV di sudut strategis RT 05\n3. Laporan kas RT digital transparan bulanan",
+          foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80",
+          suara: 0
+        },
+        {
+          noUrut: 2,
+          nama: "Bpk. Ari",
+          visi: "Membangun guyub rukun warga, pemberdayaan UMKM keluarga, dan kepedulian sosial.",
+          misi: "1. Penguatan kegiatan Posyandu Balita & Lansia\n2. Program bank sampah dan bazar warga berkala\n3. Senam sehat warga Segaran rutin tiap minggu",
+          foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80",
+          suara: 0
+        }
+      ],
+      voters: {
+        "3404010100010001": { nama: "Bpk. Budi Darmawan", noRumah: "RT 05 No. 12", used: false },
+        "3404010200020002": { nama: "Ibu Dewi Sartika", noRumah: "RT 05 No. 04", used: false },
+        "3404010300030003": { nama: "Bpk. Rahmat Hidayat", noRumah: "RT 05 No. 19", used: false },
+        "3404010400040004": { nama: "Ibu Linda Marlina", noRumah: "RT 05 No. 08", used: false }
+      },
+      currentVoter: null,
+      selectedCandidateNo: null
+    };
+
+    // Helper Komunikasi API ke Google Apps Script (CORS-Friendly)
+    async function callGasApiGet(action = "portal") {
+      const url = `${GAS_API_URL}?action=${encodeURIComponent(action)}&t=${Date.now()}`;
+      const response = await fetch(url, { method: "GET", redirect: "follow" });
+      return await response.json();
+    }
+
+    async function callGasApiPost(payload) {
+      const response = await fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await response.json();
+    }
+
+    // Inisialisasi saat web pertama dimuat
+    window.addEventListener("DOMContentLoaded", function() {
+      const banner = document.getElementById("simulationBanner");
+      const demoHint = document.getElementById("demoNikHint");
+      if (isConnectedToApi) {
+        if (banner) banner.remove();
+        if (demoHint) demoHint.remove();
+      }
+
+      loadInitialData();
+    });
+
+    /**
+     * Memuat data kandidat & statistik dari server / local dummy
+     */
+    function loadInitialData() {
+      if (isGoogleScriptEnv) {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            if (data && data.candidates) LOCAL_STATE.candidates = data.candidates;
+            renderAllCandidateViews();
+            refreshQuickCount();
+          })
+          .getPortalData();
+      } else if (isConnectedToApi) {
+        callGasApiGet("portal")
+          .then(function(data) {
+            if (data && data.candidates && data.candidates.length > 0) {
+              LOCAL_STATE.candidates = data.candidates;
+            }
+            renderAllCandidateViews();
+            if (data && data.quickCount) {
+              updateQuickCountDisplay(data.quickCount);
+            } else {
+              refreshQuickCount();
+            }
+          })
+          .catch(function(err) {
+            console.error("Gagal memuat data awal:", err);
+            renderAllCandidateViews();
+          });
+      } else {
+        renderAllCandidateViews();
+        refreshQuickCount();
+      }
+    }
+<!-- ... existing code ... -->
+    /**
+     * Verifikasi NIK di Bilik Suara
+     */
+    function handleTokenSubmit(event) {
+      event.preventDefault();
+      const token = document.getElementById("inputTokenBilik").value.trim().toUpperCase();
+      if (!token) return;
+
+      setLoading("btnCekTokenBilik", "btnCekTokenText", "btnCekTokenSpinner", true, "Memeriksa NIK...");
+
+      if (isGoogleScriptEnv) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            setLoading("btnCekTokenBilik", "btnCekTokenText", "btnCekTokenSpinner", false, "Verifikasi & Buka Surat Suara");
+            processTokenVerification(res, token);
+          })
+          .withFailureHandler(function(err) {
+            setLoading("btnCekTokenBilik", "btnCekTokenText", "btnCekTokenSpinner", false, "Verifikasi & Buka Surat Suara");
+            showBilikAlert("Koneksi gagal: " + err.message, "danger");
+          })
+          .checkToken(token);
+      } else if (isConnectedToApi) {
+        callGasApiPost({ action: "checkToken", token: token })
+          .then(function(res) {
+            setLoading("btnCekTokenBilik", "btnCekTokenText", "btnCekTokenSpinner", false, "Verifikasi & Buka Surat Suara");
+            processTokenVerification(res, token);
+          })
+          .catch(function(err) {
+            setLoading("btnCekTokenBilik", "btnCekTokenText", "btnCekTokenSpinner", false, "Verifikasi & Buka Surat Suara");
+            showBilikAlert("Gagal terhubung ke server pemilihan: " + err.message, "danger");
+          });
+      } else {
+        setTimeout(() => {
+          setLoading("btnCekTokenBilik", "btnCekTokenText", "btnCekTokenSpinner", false, "Verifikasi & Buka Surat Suara");
+          const voter = LOCAL_STATE.voters[token];
+          if (!voter) {
+            showBilikAlert("NIK tidak valid atau tidak terdaftar di DPT RT 05. Coba NIK contoh: 3404010100010001", "danger");
+            return;
+          }
+          if (voter.used) {
+            showBilikAlert("NIK ini telah digunakan untuk memilih sebelumnya.", "danger");
+            return;
+          }
+          processTokenVerification({ valid: true, nama: voter.nama, noRumah: voter.noRumah }, token);
+        }, 400);
+      }
+    }
+<!-- ... existing code ... -->
+    /**
+     * Eksekusi Pengiriman Suara
+     */
+    function executeSubmitVote() {
+      if (!LOCAL_STATE.currentVoter || !LOCAL_STATE.selectedCandidateNo) return;
+
+      setLoading("btnSubmitFinalVote", "submitFinalText", "submitFinalSpinner", true, "Menyimpan...");
+
+      if (isGoogleScriptEnv) {
+        google.script.run
+          .withSuccessHandler(function(response) {
+            setLoading("btnSubmitFinalVote", "submitFinalText", "submitFinalSpinner", false, "Ya, Coblos Sekarang");
+            closeConfirmModal();
+            handleVoteSuccess(response);
+          })
+          .withFailureHandler(function(err) {
+            setLoading("btnSubmitFinalVote", "submitFinalText", "submitFinalSpinner", false, "Ya, Coblos Sekarang");
+            showBilikAlert("Gagal menyimpan suara: " + err.message, "danger");
+          })
+          .submitVote(LOCAL_STATE.currentVoter.token, LOCAL_STATE.selectedCandidateNo);
+      } else if (isConnectedToApi) {
+        callGasApiPost({
+          action: "submitVote",
+          token: LOCAL_STATE.currentVoter.token,
+          noUrut: LOCAL_STATE.selectedCandidateNo
+        })
+          .then(function(response) {
+            setLoading("btnSubmitFinalVote", "submitFinalText", "submitFinalSpinner", false, "Ya, Coblos Sekarang");
+            closeConfirmModal();
+            handleVoteSuccess(response);
+          })
+          .catch(function(err) {
+            setLoading("btnSubmitFinalVote", "submitFinalText", "submitFinalSpinner", false, "Ya, Coblos Sekarang");
+            closeConfirmModal();
+            showBilikAlert("Gagal menyimpan suara: " + err.message, "danger");
+          });
+      } else {
+        setTimeout(() => {
+          setLoading("btnSubmitFinalVote", "submitFinalText", "submitFinalSpinner", false, "Ya, Coblos Sekarang");
+          closeConfirmModal();
+
+          if (LOCAL_STATE.voters[LOCAL_STATE.currentVoter.token]) {
+            LOCAL_STATE.voters[LOCAL_STATE.currentVoter.token].used = true;
+          }
+
+          const cand = LOCAL_STATE.candidates.find(c => c.noUrut === LOCAL_STATE.selectedCandidateNo);
+          if (cand) cand.suara += 1;
+
+          const now = new Date();
+          const mockResponse = {
+            success: true,
+            ballotId: "BALLOT-" + Math.random().toString(36).substring(2, 8).toUpperCase(),
+            namaPemilih: LOCAL_STATE.currentVoter.nama,
+            waktu: now.toLocaleDateString("id-ID") + " " + now.toLocaleTimeString("id-ID")
+          };
+          handleVoteSuccess(mockResponse);
+        }, 500);
+      }
+    }
+<!-- ... existing code ... -->
+    /**
+     * Hitung & Render Hasil Live Quick Count
+     */
+    function refreshQuickCount() {
+      if (isGoogleScriptEnv) {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            updateQuickCountDisplay(data);
+          })
+          .getHasilQuickCount();
+      } else if (isConnectedToApi) {
+        callGasApiGet("quickcount")
+          .then(function(data) {
+            if (data && !data.error) updateQuickCountDisplay(data);
+          })
+          .catch(function(err) {
+            console.error("Gagal memuat quick count:", err);
+          });
+      } else {
+        let totalSuara = 0;
+        LOCAL_STATE.candidates.forEach(c => totalSuara += c.suara);
+        const totalDpt = Object.keys(LOCAL_STATE.voters).length;
+        const partisipasi = totalDpt > 0 ? ((totalSuara / totalDpt) * 100).toFixed(0) : 0;
+
+        const data = {
+          totalDpt: totalDpt,
+          totalSuaraMasuk: totalSuara,
+          partisipasiPersen: partisipasi,
+          kandidat: LOCAL_STATE.candidates.map(c => ({
+            noUrut: c.noUrut,
+            nama: c.nama,
+            suara: c.suara,
+            persentase: totalSuara > 0 ? ((c.suara / totalSuara) * 100).toFixed(1) : 0
+          }))
+        };
+        updateQuickCountDisplay(data);
+      }
+    }
+
+    function updateQuickCountDisplay(data) {
+      if (data.statusPemilihan) {
+        applyElectionStatusUI(data.statusPemilihan);
+      }
+      document.getElementById("statTotalDpt").textContent = data.totalDpt;
+      document.getElementById("statSuaraMasuk").textContent = data.totalSuaraMasuk;
+      document.getElementById("statPartisipasi").textContent = data.partisipasiPersen + "%";
+
+      const container = document.getElementById("quickCountBarsContainer");
+      if (!container) return;
+
+      container.innerHTML = data.kandidat.map(c => `
+        <div class="space-y-1.5 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+          <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-slate-800">
+            <span>No. 0${c.noUrut} - ${c.nama}</span>
+            <span class="text-blue-600 font-extrabold">${c.suara} Suara (${c.persentase}%)</span>
+          </div>
+          <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 h-full rounded-full transition-all duration-500" style="width: ${c.persentase}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+<!-- ... existing code ... -->
+    function verifyAdminPin() {
+      const pin = document.getElementById("adminPin").value.trim();
+      const errEl = document.getElementById("adminErrorMsg");
+      const btn = document.getElementById("btnSubmitAdmin");
+
+      if (!pin) {
+        errEl.textContent = "Silakan masukkan password admin terlebih dahulu.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (isGoogleScriptEnv) {
+        btn.disabled = true;
+        btn.innerHTML = "Memverifikasi...";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.disabled = false;
+            btn.innerHTML = "Masuk Panel Panitia";
+            if (res.valid) {
+              errEl.classList.add("hidden");
+              document.getElementById("adminLoginForm").classList.add("hidden");
+              document.getElementById("adminControls").classList.remove("hidden");
+            } else {
+              errEl.textContent = "Password admin salah. Akses ditolak!";
+              errEl.classList.remove("hidden");
+            }
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.innerHTML = "Masuk Panel Panitia";
+            errEl.textContent = "Gagal memverifikasi: " + err.message;
+            errEl.classList.remove("hidden");
+          })
+          .verifyAdminPassword(pin);
+      } else if (isConnectedToApi) {
+        btn.disabled = true;
+        btn.innerHTML = "Memverifikasi...";
+        callGasApiPost({ action: "verifyAdmin", password: pin })
+          .then(function(res) {
+            btn.disabled = false;
+            btn.innerHTML = "Masuk Panel Panitia";
+            if (res.valid) {
+              errEl.classList.add("hidden");
+              document.getElementById("adminLoginForm").classList.add("hidden");
+              document.getElementById("adminControls").classList.remove("hidden");
+            } else {
+              errEl.textContent = "Password admin salah. Akses ditolak!";
+              errEl.classList.remove("hidden");
+            }
+          })
+          .catch(function(err) {
+            btn.disabled = false;
+            btn.innerHTML = "Masuk Panel Panitia";
+            errEl.textContent = "Gagal memverifikasi: " + err.message;
+            errEl.classList.remove("hidden");
+          });
+      } else {
+        if (pin === ADMIN_PASSWORD_DEFAULT) {
+          errEl.classList.add("hidden");
+          document.getElementById("adminLoginForm").classList.add("hidden");
+          document.getElementById("adminControls").classList.remove("hidden");
+        } else {
+          errEl.textContent = "Password admin salah. (Password demo: HDwebcam@123)";
+          errEl.classList.remove("hidden");
+        }
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("adminControls").classList.add("hidden");
+      document.getElementById("adminLoginForm").classList.remove("hidden");
+      document.getElementById("adminPin").value = "";
+      closeAdminModal();
+    }
+
+    function toggleElectionStatus(status) {
+      if (isGoogleScriptEnv) {
+        google.script.run
+          .withSuccessHandler(function() {
+            applyElectionStatusUI(status);
+            closeAdminModal();
+          })
+          .setElectionStatus(status);
+      } else if (isConnectedToApi) {
+        callGasApiPost({ action: "setStatus", status: status })
+          .then(function() {
+            applyElectionStatusUI(status);
+            closeAdminModal();
+          })
+          .catch(function(err) {
+            console.error("Gagal mengubah status:", err);
+          });
+      } else {
+        applyElectionStatusUI(status);
+        closeAdminModal();
+      }
+    }
+<!-- ... existing code ... -->
