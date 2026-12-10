@@ -515,6 +515,17 @@
     const isGoogleScriptEnv = typeof google !== "undefined" && typeof google.script !== "undefined" && typeof google.script.run !== "undefined";
     const isConnectedToApi = isGoogleScriptEnv || (GAS_API_URL && GAS_API_URL.startsWith("https://script.google.com/"));
 
+    // Konversi otomatis link Google Drive agar anti-blokir browser & langsung tampil HD
+    function normalizeDriveImageUrl(url) {
+      if (!url) return "";
+      const str = String(url).trim();
+      const match = str.match(/\/d\/([a-zA-Z0-9_-]+)/) || str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      }
+      return str;
+    }
+
     // Dummy DB Lokal (hanya dipakai jika GAS_API_URL kosong)
     const LOCAL_STATE = {
       config: {
@@ -659,10 +670,12 @@
 
       applyGridCenterLayout(container, LOCAL_STATE.candidates.length);
 
-      container.innerHTML = LOCAL_STATE.candidates.map(c => `
+      container.innerHTML = LOCAL_STATE.candidates.map(c => {
+        const imgUrl = normalizeDriveImageUrl(c.foto);
+        return `
         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
           <div class="relative bg-slate-900 aspect-[3/4] w-full overflow-hidden">
-            <img src="${c.foto}" alt="${c.nama}" class="w-full h-full object-contain transition-transform duration-300 hover:scale-[1.02]" onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=Calon+RT'">
+            <img src="${imgUrl}" alt="${c.nama}" class="w-full h-full object-contain transition-transform duration-300 hover:scale-[1.02]" onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=Calon+RT'">
             <div class="absolute top-3 left-3 bg-blue-600/95 backdrop-blur-sm text-white text-xs font-black px-3 py-1 rounded-full shadow-md border border-white/20">
               NO. 0${c.noUrut}
             </div>
@@ -680,7 +693,44 @@
             </div>` : ''}
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
+    }
+
+    function renderBilikCandidates() {
+      const container = document.getElementById("bilikCardsContainer");
+      if (!container) return;
+
+      applyGridCenterLayout(container, LOCAL_STATE.candidates.length);
+
+      container.innerHTML = LOCAL_STATE.candidates.map(c => {
+        const imgUrl = normalizeDriveImageUrl(c.foto);
+        return `
+        <div 
+          id="bilik-cand-${c.noUrut}"
+          onclick="selectCandidateInBilik(${c.noUrut})" 
+          class="kandidat-card bg-white rounded-2xl border-2 border-slate-200 overflow-hidden cursor-pointer hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div class="relative bg-slate-900 aspect-[3/4] w-full overflow-hidden flex items-center justify-center">
+              <img src="${imgUrl}" alt="${c.nama}" class="w-full h-full object-contain" onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=Calon+RT'">
+              <div class="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md text-white text-xs font-black px-3 py-1 rounded-full shadow border border-white/20">
+                NO. 0${c.noUrut}
+              </div>
+            </div>
+            <div class="p-4">
+              <h4 class="font-bold text-slate-900 text-base leading-snug">${c.nama}</h4>
+              <p class="text-xs text-slate-500 italic mt-1 line-clamp-2">"${c.visi}"</p>
+            </div>
+          </div>
+          <div class="p-4 pt-0">
+            <div class="w-full py-2.5 rounded-xl border border-blue-600/30 text-blue-600 font-bold text-xs text-center hover:bg-blue-600 hover:text-white transition">
+              Sentuh Untuk Memilih
+            </div>
+          </div>
+        </div>
+      `;
+      }).join("");
     }
 
     function renderBilikCandidates() {
