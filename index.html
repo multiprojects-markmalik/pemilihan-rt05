@@ -526,6 +526,40 @@
       return str;
     }
 
+    // Merapikan data kandidat otomatis meskipun urutan kolom di Spreadsheet/Code.gs tertukar
+    function sanitizeCandidateData(rawList) {
+      return rawList.map(c => {
+        let foto = String(c.foto || "").trim();
+        let visi = String(c.visi || "").trim();
+        let misi = String(c.misi || "").trim();
+
+        // Jika link foto ternyata masuk ke kolom misi (karena urutan kolom spreadsheet)
+        if (misi.includes("drive.google.com") || misi.includes("googleusercontent.com") || misi.startsWith("http")) {
+          const tempFoto = foto;
+          foto = misi;
+          misi = "";
+          if (!visi && tempFoto && !tempFoto.startsWith("http")) {
+            visi = tempFoto;
+          }
+        }
+
+        // Jika kolom foto ternyata berisi teks visi (bukan URL)
+        if (foto && !foto.startsWith("http")) {
+          if (!visi) visi = foto;
+          foto = "";
+        }
+
+        return {
+          noUrut: c.noUrut,
+          nama: c.nama,
+          visi: visi,
+          misi: misi,
+          foto: normalizeDriveImageUrl(foto),
+          suara: c.suara || 0
+        };
+      });
+    }
+
     // Dummy DB Lokal (hanya dipakai jika GAS_API_URL kosong)
     const LOCAL_STATE = {
       config: {
@@ -598,7 +632,7 @@
       if (isGoogleScriptEnv) {
         google.script.run
           .withSuccessHandler(function(data) {
-            if (data && data.candidates) LOCAL_STATE.candidates = data.candidates;
+            if (data && data.candidates) LOCAL_STATE.candidates = sanitizeCandidateData(data.candidates);
             renderAllCandidateViews();
             refreshQuickCount();
           })
@@ -607,7 +641,7 @@
         callGasApiGet("portal")
           .then(function(data) {
             if (data && data.candidates && data.candidates.length > 0) {
-              LOCAL_STATE.candidates = data.candidates;
+              LOCAL_STATE.candidates = sanitizeCandidateData(data.candidates);
             }
             renderAllCandidateViews();
             if (data && data.quickCount) {
@@ -682,10 +716,11 @@
           </div>
           <div class="p-5 space-y-3 flex-grow">
             <h4 class="font-extrabold text-slate-900 text-lg">${c.nama}</h4>
+            ${c.visi ? `
             <div>
               <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">Visi Utama:</span>
               <p class="text-xs text-slate-600 italic mt-0.5">"${c.visi}"</p>
-            </div>
+            </div>` : ''}
             ${c.misi ? `
             <div>
               <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Program Kerja Unggulan:</span>
@@ -720,7 +755,7 @@
             </div>
             <div class="p-4">
               <h4 class="font-bold text-slate-900 text-base leading-snug">${c.nama}</h4>
-              <p class="text-xs text-slate-500 italic mt-1 line-clamp-2">"${c.visi}"</p>
+              ${c.visi ? `<p class="text-xs text-slate-500 italic mt-1 line-clamp-2">"${c.visi}"</p>` : ''}
             </div>
           </div>
           <div class="p-4 pt-0">
