@@ -1,7 +1,517 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pemilihan Ketua RT 05 / RW 30 - Segaran, Tirtomartani, Kalasan</title>
+  
+  <!-- Font Modern Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#172554',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar & Transition Styling */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    
+    .nav-btn.active {
+      background-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .kandidat-card.selected {
+      border-color: #2563eb;
+      background-color: #f8faff;
+      box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.22);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-slate-100/90 text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-blue-100">
+
+  <!-- HEADER BANNER UTAMA (RESPONSIVE & COMPACT DI HP) -->
+  <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white shadow-lg md:sticky md:top-0 z-40">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
+      
+      <!-- Brand Identitas RT & Wilayah -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 p-2 rounded-xl sm:rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center font-extrabold text-lg sm:text-2xl shadow-md shadow-amber-500/30 flex-shrink-0">
+          🗳️
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-2xl font-black tracking-tight leading-tight text-white drop-shadow-sm truncate">
+            Pemilihan Ketua RT 05 / RW 30
+          </h1>
+          <p class="text-[11px] sm:text-sm text-blue-100 font-medium flex items-center gap-1 mt-0.5 truncate">
+            <span>📍</span> Segaran, Tirtomartani, Kalasan, Sleman
+          </p>
+        </div>
+      </div>
+
+      <!-- Menu Navigasi Portal Web (1 Baris Pas di Layar HP Tanpa Scrollbar) -->
+      <nav class="grid grid-cols-5 gap-1 sm:flex sm:items-center sm:gap-2 w-full md:w-auto">
+        <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn active flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 py-1.5 sm:px-3 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold text-blue-100 hover:text-white hover:bg-white/10 transition border border-transparent">
+          <span class="text-xs sm:text-base">🏠</span><span>Beranda</span>
+        </button>
+        <button onclick="switchTab('kandidat')" id="nav-kandidat" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 py-1.5 sm:px-3 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold text-blue-100 hover:text-white hover:bg-white/10 transition border border-transparent">
+          <span class="text-xs sm:text-base">👥</span><span>Kandidat</span>
+        </button>
+        <button onclick="switchTab('bilik')" id="nav-bilik" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold text-blue-100 hover:text-white hover:bg-white/10 transition border border-transparent">
+          <span class="text-xs sm:text-base">🗳️</span><span>Coblos</span>
+        </button>
+        <button onclick="switchTab('live')" id="nav-live" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 py-1.5 sm:px-3 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold text-blue-100 hover:text-white hover:bg-white/10 transition border border-transparent">
+          <span class="text-xs sm:text-base">📊</span><span>Hasil</span>
+        </button>
+        <button onclick="openAdminModal()" id="nav-admin" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 py-1.5 sm:px-2.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold text-blue-100 hover:text-white hover:bg-white/10 transition border border-transparent">
+          <span class="text-xs sm:text-base">👤</span><span>Admin</span>
+        </button>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-grow space-y-5">
+
+    <!-- BANNER MODE SIMULASI / STATUS KONEKSI -->
+    <div id="simulationBanner" class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-3.5 sm:p-4 text-xs sm:text-sm text-amber-900 shadow-sm flex items-start justify-between gap-3 transition-all">
+      <div class="flex items-start gap-2.5">
+        <span class="text-base sm:text-lg">⚠️</span>
+        <div>
+          <span class="font-bold">Mode Simulasi Interaktif Aktif:</span>
+          <span class="text-amber-800 ml-1">Aplikasi berjalan dengan data lokal dummy. Hubungkan dengan Google Spreadsheet via Google Apps Script untuk mode live production.</span>
+        </div>
+      </div>
+      <button onclick="document.getElementById('simulationBanner').remove()" class="text-amber-600 hover:text-amber-900 font-bold text-sm px-1.5 py-0.5">✕</button>
+    </div>
+
+    <!-- WIDGET STATUS PEMUNGUTAN SUARA -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        
+        <!-- Status Label & Judul -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold border border-emerald-100">
+            🚪
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="badgePemilihan" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 tracking-wide uppercase">
+                PEMILIHAN DIBUKA
+              </span>
+              <span class="text-xs text-slate-400 font-medium hidden sm:inline">&bull; Pemilihan Demokratis, Jujur & Adil</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Status Pemungutan Suara RT 05</h2>
+          </div>
+        </div>
+
+        <!-- 3 Kartu Metrik Statistik Suara -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-6 bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/70 text-center">
+          <div class="px-2">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total DPT</p>
+            <p id="statTotalDpt" class="text-lg sm:text-2xl font-black text-blue-600 mt-0.5">-</p>
+          </div>
+          <div class="border-x border-slate-200 px-2 sm:px-4">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Suara Masuk</p>
+            <p id="statSuaraMasuk" class="text-lg sm:text-2xl font-black text-emerald-600 mt-0.5">-</p>
+          </div>
+          <div class="px-2">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Partisipasi</p>
+            <p id="statPartisipasi" class="text-lg sm:text-2xl font-black text-purple-600 mt-0.5">-</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ===================== TAB 1: BERANDA ===================== -->
+    <section id="tab-beranda" class="tab-content space-y-6">
+      
+      <!-- Sambutan & Jadwal -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="md:col-span-2 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+          <span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg uppercase tracking-wide">
+            Pengumuman Panitia Pemilihan
+          </span>
+          <h3 class="text-xl font-extrabold text-slate-900">Selamat Datang di Portal E-Voting Warga RT 05 Segaran</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Sistem pemungutan suara elektronik ini diselenggarakan untuk memilih Ketua RT 05 / RW 30 Segaran, Kalasan periode 2026 - 2029. Setiap kepala keluarga atau pemilih sah yang terdaftar dalam DPT berhak menggunakan 1 (satu) suara secara Langsung, Umum, Bebas, Rahasia, Jujur, dan Adil.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="switchTab('bilik')" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow-md shadow-blue-600/20 flex items-center gap-2">
+              <span>🗳️</span> Menuju Bilik Suara
+            </button>
+            <button onclick="switchTab('kandidat')" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl border border-slate-300 transition">
+              Lihat Profil Calon Ketua
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+          <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+            <span>📅</span> Agenda & Jadwal Pemilihan
+          </h4>
+          <ul class="text-xs space-y-2.5 text-slate-600">
+            <li class="flex items-start gap-2">
+              <span class="text-blue-600 font-bold">&bull;</span>
+              <div>
+                <strong>Verifikasi NIK Pemilih:</strong>
+                <p class="text-slate-500">Pastikan NIK Anda sudah terdaftar di DPT RT 05.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">&bull;</span>
+              <div>
+                <strong>Pemungutan Suara:</strong>
+                <p class="text-slate-500">Pukul 08.00 s/d 14.00 WIB secara daring / bilik RT.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-purple-600 font-bold">&bull;</span>
+              <div>
+                <strong>Penetapan Hasil:</strong>
+                <p class="text-slate-500">Diumumkan langsung setelah penutupan suara.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Alur 3 Langkah Mencoblos Digital -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h4 class="font-bold text-slate-900 text-base mb-4 text-center">Tata Cara Memberikan Suara Secara Daring</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center space-y-2">
+            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 font-black flex items-center justify-center mx-auto text-sm">1</div>
+            <h5 class="font-bold text-slate-900 text-sm">Verifikasi NIK</h5>
+            <p class="text-xs text-slate-500 leading-relaxed">Masukkan NIK (Nomor Induk Kependudukan) Anda untuk membuka surat suara.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center space-y-2">
+            <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 font-black flex items-center justify-center mx-auto text-sm">2</div>
+            <h5 class="font-bold text-slate-900 text-sm">Tentukan Pilihan</h5>
+            <p class="text-xs text-slate-500 leading-relaxed">Pilih salah satu calon ketua RT favorit Anda lalu klik tombol coblos pilihan.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center space-y-2">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 font-black flex items-center justify-center mx-auto text-sm">3</div>
+            <h5 class="font-bold text-slate-900 text-sm">Tanda Terima Sah</h5>
+            <p class="text-xs text-slate-500 leading-relaxed">Sistem menerbitkan ID Surat Suara unik anonim sebagai bukti pencoblosan Anda sah.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================== TAB 2: KANDIDAT ===================== -->
+    <section id="tab-kandidat" class="tab-content hidden space-y-6">
+      <div class="text-center max-w-xl mx-auto py-2">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Daftar Calon Ketua RT 05</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">Kenali visi, misi, dan komitmen para calon untuk kemajuan lingkungan Segaran.</p>
+      </div>
+      <!-- Grid otomatis center menyesuaikan jumlah kandidat -->
+      <div id="kandidatGalleryContainer" class="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
+        <!-- Render otomatis via JS -->
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: BILIK SUARA ===================== -->
+    <section id="tab-bilik" class="tab-content hidden space-y-6">
+
+      <!-- Alert Pesan Interaktif -->
+      <div id="bilikAlert" class="hidden p-4 rounded-xl text-xs sm:text-sm font-medium border flex items-start gap-3 max-w-4xl mx-auto">
+        <div id="bilikAlertIcon" class="text-lg"></div>
+        <div id="bilikAlertMsg" class="flex-1"></div>
+      </div>
+
+      <!-- Sub-Tahap 1: Verifikasi NIK Pemilih -->
+      <div id="bilikStepToken" class="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center">
+        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 border border-blue-100">
+          🪪
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 mb-1">Verifikasi NIK Pemilih</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mb-6">
+          Masukkan Nomor Induk Kependudukan (NIK) Anda yang terdaftar pada DPT RT 05 Segaran.
+        </p>
+
+        <form id="formToken" onsubmit="handleTokenSubmit(event)" class="space-y-4">
+          <input 
+            type="text" 
+            id="inputTokenBilik" 
+            maxlength="16"
+            placeholder="Masukkan 16 digit NIK" 
+            class="w-full text-center text-lg sm:text-xl font-black tracking-widest px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none transition-colors"
+            required
+            autocomplete="off"
+          >
+          <button 
+            type="submit" 
+            id="btnCekTokenBilik" 
+            class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition shadow-md shadow-blue-600/20 flex items-center justify-center gap-2"
+          >
+            <span id="btnCekTokenText">Verifikasi & Buka Surat Suara</span>
+            <span id="btnCekTokenSpinner" class="hidden">
+              <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+            </span>
+          </button>
+        </form>
+
+        <div id="demoNikHint" class="mt-6 pt-4 border-t border-slate-100 text-left text-xs text-slate-400 space-y-1">
+          <p>💡 <em>Contoh NIK demo:</em> <code class="font-bold text-blue-600 bg-blue-50 px-1 py-0.5 rounded cursor-pointer" onclick="document.getElementById('inputTokenBilik').value='3404010100010001'">3404010100010001</code> atau <code class="font-bold text-blue-600 bg-blue-50 px-1 py-0.5 rounded cursor-pointer" onclick="document.getElementById('inputTokenBilik').value='3404010200020002'">3404010200020002</code></p>
+        </div>
+      </div>
+
+      <!-- Sub-Tahap 2: Surat Suara Pemilihan -->
+      <div id="bilikStepVoting" class="hidden space-y-6">
+        
+        <!-- Bar Info Pemilih -->
+        <div class="max-w-4xl mx-auto bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow">
+              👤
+            </div>
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Hak Suara Terverifikasi</span>
+              <p id="bilikVoterNama" class="font-extrabold text-slate-900 text-base leading-tight">-</p>
+              <p id="bilikVoterRumah" class="text-xs text-slate-500 hidden">-</p>
+            </div>
+          </div>
+          <button onclick="resetBilikSuara()" class="text-xs text-rose-600 hover:underline font-semibold">
+            Batal / Ganti NIK
+          </button>
+        </div>
+
+        <div class="text-center pt-1">
+          <h3 class="text-xl font-black text-slate-900">Surat Suara Digital Pemilihan Ketua RT</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Sentuh/klik kandidat yang Anda kehendaki, kemudian tekan tombol coblos pilihan.</p>
+        </div>
+
+        <!-- Kartu Coblos Kandidat (Otomatis Center) -->
+        <div id="bilikCardsContainer" class="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
+          <!-- Render via JS -->
+        </div>
+
+        <!-- Floating Coblos Bar -->
+        <div class="sticky bottom-4 z-30 pt-2 max-w-4xl mx-auto">
+          <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-slate-300 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-sm">
+              <span class="text-slate-500">Pilihan Anda:</span>
+              <span id="labelPilihanKandidat" class="font-bold text-blue-600 ml-1">Belum memilih calon</span>
+            </div>
+            <button 
+              id="btnCoblosFinal" 
+              onclick="openConfirmModal()" 
+              disabled 
+              class="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-black rounded-xl transition shadow-lg shadow-blue-600/20"
+            >
+              Coblos Calon Terpilih ✨
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sub-Tahap 3: Tanda Terima Pencoblosan Sukses -->
+      <div id="bilikStepSuccess" class="hidden max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xl">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-center text-white">
+          <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl mx-auto mb-2">
+            ✓
+          </div>
+          <h3 class="text-xl font-extrabold">Suara Sah Terverifikasi!</h3>
+          <p class="text-emerald-100 text-xs mt-1">Terima kasih atas kontribusi Anda dalam membangun RT 05 Segaran.</p>
+        </div>
+        <div class="p-6 space-y-4">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs sm:text-sm space-y-2">
+            <div class="flex justify-between py-1 border-b border-slate-200">
+              <span class="text-slate-500">Nama Pemilih:</span>
+              <span id="succVoterNama" class="font-bold text-slate-800">-</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-200">
+              <span class="text-slate-500">ID Surat Suara (Anonim):</span>
+              <span id="succBallotId" class="font-mono font-bold text-blue-600">-</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-200">
+              <span class="text-slate-500">Waktu Masuk:</span>
+              <span id="succWaktu" class="text-slate-800">-</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Status Penyimpanan:</span>
+              <span class="text-emerald-600 font-bold">TERKUNCI & RAHASIA</span>
+            </div>
+          </div>
+          <button onclick="switchTab('live')" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition text-sm">
+            Lihat Hasil Rekap Suara Sementara
+          </button>
+          <button onclick="resetBilikSuara()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition text-xs">
+            Kembali ke Beranda
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================== TAB 4: HASIL LIVE (QUICK COUNT) ===================== -->
+    <section id="tab-live" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6 max-w-4xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-xl font-black text-slate-900">Perolehan Suara Cepat (Live Quick Count)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi kotak suara digital terenkripsi.</p>
+          </div>
+          <button onclick="refreshQuickCount()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5 self-start sm:self-center">
+            <span>🔄</span> Refresh Hasil
+          </button>
+        </div>
+
+        <div id="quickCountBarsContainer" class="space-y-5">
+          <!-- Render progress bar tiap kandidat via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL KONFIRMASI COBLOS -->
+  <div id="modalConfirmVote" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-2">
+          🗳️
+        </div>
+        <h4 class="text-lg font-bold text-slate-900">Konfirmasi Surat Suara</h4>
+        <p class="text-xs text-slate-500 mt-0.5">Pastikan pilihan Anda sudah benar. Pilihan tidak dapat diulang setelah dikonfirmasi.</p>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-center">
+        <p class="text-xs text-slate-500">Anda memberikan suara kepada:</p>
+        <p id="confirmCandNama" class="text-lg font-black text-blue-600 mt-1">-</p>
+        <span id="confirmCandNo" class="inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700">Nomor Urut 01</span>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-3 border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold rounded-xl text-xs transition">
+          Periksa Lagi
+        </button>
+        <button id="btnSubmitFinalVote" onclick="executeSubmitVote()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-md shadow-blue-600/20 flex items-center justify-center gap-2">
+          <span id="submitFinalText">Ya, Coblos Sekarang</span>
+          <span id="submitFinalSpinner" class="hidden">
+            <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN LOGIN / PANEL KONTROL -->
+  <div id="modalAdmin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+          <span>🛡️</span> Akses Khusus Admin
+        </h4>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      
+      <!-- Form Otentikasi Admin -->
+      <div id="adminLoginForm" class="space-y-4">
+        <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
+          <span class="text-base">🔒</span>
+          <div>
+            <strong class="font-bold block text-amber-950">Area Terbatas: Khusus Panitia Pemilihan!</strong>
+            <p class="text-amber-800 mt-0.5">Halaman ini dilindungi kata sandi. Silakan masukkan kata sandi akses admin untuk membuka pengaturan pemilihan.</p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-700 block">Password Akses Admin:</label>
+          <div class="relative">
+            <input 
+              type="password" 
+              id="adminPin" 
+              placeholder="Masukkan password admin" 
+              class="w-full text-center px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-blue-600 tracking-wider"
+              autocomplete="current-password"
+              onkeydown="if(event.key === 'Enter') verifyAdminPin()"
+            >
+            <button 
+              type="button" 
+              onclick="togglePasswordVisibility()" 
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 px-1 font-semibold"
+            >
+              👁️
+            </button>
+          </div>
+          <p id="adminErrorMsg" class="hidden text-xs text-rose-600 font-bold mt-1 text-center"></p>
+        </div>
+
+        <button 
+          id="btnSubmitAdmin"
+          onclick="verifyAdminPin()" 
+          class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2"
+        >
+          <span>Masuk Panel Panitia</span>
+        </button>
+      </div>
+
+      <!-- Panel Kontrol Setelah Berhasil Login -->
+      <div id="adminControls" class="hidden space-y-4 pt-1">
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 flex justify-between items-center">
+          <span>Status Pemilihan Saat Ini:</span>
+          <strong id="adminCurrentStatusText" class="px-2.5 py-0.5 rounded-md bg-blue-600 text-white font-black text-[11px]">BUKA</strong>
+        </div>
+        <div class="space-y-2">
+          <button onclick="toggleElectionStatus('BUKA')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            <span>✅</span> Buka Pemungutan Suara
+          </button>
+          <button onclick="toggleElectionStatus('TUTUP')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            <span>⛔</span> Tutup Pemungutan Suara
+          </button>
+          <button onclick="logoutAdmin()" class="w-full py-2 border border-slate-300 hover:bg-slate-100 text-slate-600 font-semibold rounded-xl text-xs transition">
+            Keluar dari Panel Admin
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER PORTAL -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+    <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
+      <p class="font-semibold text-slate-700">&copy; 2026 Panitia Pemilihan Ketua RT 05 / RW 30 Segaran, Tirtomartani, Kalasan</p>
+      <p>Sistem Pemungutan Suara Elektronik (E-Voting) Terverifikasi Google Cloud Spreadsheet</p>
+    </div>
+  </footer>
+
   <script>
     // URL Web App Google Apps Script sebagai API Database Spreadsheet
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzXJg7pEovCct1jEDwh9WtWPgOgr5hvvOQgSZfURGKgD02t4L6RsYu4LlY3hXBK_1W2Pw/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxz9LA6lNBLRxyK4_f4gSA8mNY30QnyALzW0EmDEgGZIX6ZgirBiQ98uZi-uq--RL8Fhw/exec";
     const isGoogleScriptEnv = typeof google !== "undefined" && typeof google.script !== "undefined" && typeof google.script.run !== "undefined";
     const isConnectedToApi = isGoogleScriptEnv || (GAS_API_URL && GAS_API_URL.startsWith("https://script.google.com/"));
 
@@ -104,7 +614,128 @@
         refreshQuickCount();
       }
     }
-<!-- ... existing code ... -->
+
+    /**
+     * Berpindah Tab pada Portal Web
+     */
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+
+      const targetTab = document.getElementById("tab-" + tabId);
+      const targetNav = document.getElementById("nav-" + tabId);
+
+      if (targetTab) targetTab.classList.remove("hidden");
+      if (targetNav) targetNav.classList.add("active");
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Menyesuaikan Grid Otomatis Center Sesuai Jumlah Kandidat
+     */
+    function applyGridCenterLayout(container, count) {
+      if (!container) return;
+      if (count === 1) {
+        container.className = "grid grid-cols-1 max-w-md mx-auto gap-6";
+      } else if (count === 2) {
+        container.className = "grid grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto gap-6";
+      } else {
+        container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto gap-6";
+      }
+    }
+
+    /**
+     * Render Tampilan Calon Ketua RT (Poster Utuh 3:4 & Center)
+     */
+    function renderAllCandidateViews() {
+      renderGalleryCandidates();
+      renderBilikCandidates();
+    }
+
+    function renderGalleryCandidates() {
+      const container = document.getElementById("kandidatGalleryContainer");
+      if (!container) return;
+
+      applyGridCenterLayout(container, LOCAL_STATE.candidates.length);
+
+      container.innerHTML = LOCAL_STATE.candidates.map(c => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative bg-slate-900 aspect-[3/4] w-full overflow-hidden">
+            <img src="${c.foto}" alt="${c.nama}" class="w-full h-full object-contain transition-transform duration-300 hover:scale-[1.02]" onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=Calon+RT'">
+            <div class="absolute top-3 left-3 bg-blue-600/95 backdrop-blur-sm text-white text-xs font-black px-3 py-1 rounded-full shadow-md border border-white/20">
+              NO. 0${c.noUrut}
+            </div>
+          </div>
+          <div class="p-5 space-y-3 flex-grow">
+            <h4 class="font-extrabold text-slate-900 text-lg">${c.nama}</h4>
+            <div>
+              <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">Visi Utama:</span>
+              <p class="text-xs text-slate-600 italic mt-0.5">"${c.visi}"</p>
+            </div>
+            ${c.misi ? `
+            <div>
+              <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Program Kerja Unggulan:</span>
+              <p class="text-xs text-slate-600 whitespace-pre-line mt-0.5">${c.misi}</p>
+            </div>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderBilikCandidates() {
+      const container = document.getElementById("bilikCardsContainer");
+      if (!container) return;
+
+      applyGridCenterLayout(container, LOCAL_STATE.candidates.length);
+
+      container.innerHTML = LOCAL_STATE.candidates.map(c => `
+        <div 
+          id="bilik-cand-${c.noUrut}"
+          onclick="selectCandidateInBilik(${c.noUrut})" 
+          class="kandidat-card bg-white rounded-2xl border-2 border-slate-200 overflow-hidden cursor-pointer hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div class="relative bg-slate-900 aspect-[3/4] w-full overflow-hidden flex items-center justify-center">
+              <img src="${c.foto}" alt="${c.nama}" class="w-full h-full object-contain" onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=Calon+RT'">
+              <div class="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md text-white text-xs font-black px-3 py-1 rounded-full shadow border border-white/20">
+                NO. 0${c.noUrut}
+              </div>
+            </div>
+            <div class="p-4">
+              <h4 class="font-bold text-slate-900 text-base leading-snug">${c.nama}</h4>
+              <p class="text-xs text-slate-500 italic mt-1 line-clamp-2">"${c.visi}"</p>
+            </div>
+          </div>
+          <div class="p-4 pt-0">
+            <div class="w-full py-2.5 rounded-xl border border-blue-600/30 text-blue-600 font-bold text-xs text-center hover:bg-blue-600 hover:text-white transition">
+              Sentuh Untuk Memilih
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /**
+     * Pilih Kartu Calon di Bilik Suara
+     */
+    function selectCandidateInBilik(noUrut) {
+      LOCAL_STATE.selectedCandidateNo = noUrut;
+      const cand = LOCAL_STATE.candidates.find(c => c.noUrut === noUrut);
+
+      document.querySelectorAll(".kandidat-card").forEach(el => el.classList.remove("selected"));
+      const card = document.getElementById("bilik-cand-" + noUrut);
+      if (card) card.classList.add("selected");
+
+      const label = document.getElementById("labelPilihanKandidat");
+      const btnCoblos = document.getElementById("btnCoblosFinal");
+
+      if (cand) {
+        label.textContent = `No. 0${cand.noUrut} - ${cand.nama}`;
+        btnCoblos.disabled = false;
+      }
+    }
+
     /**
      * Verifikasi NIK di Bilik Suara
      */
@@ -152,7 +783,50 @@
         }, 400);
       }
     }
-<!-- ... existing code ... -->
+
+    function processTokenVerification(res, token) {
+      if (!res.valid) {
+        showBilikAlert(res.message, "danger");
+        return;
+      }
+
+      LOCAL_STATE.currentVoter = {
+        token: token,
+        nama: res.nama,
+        noRumah: res.noRumah
+      };
+
+      document.getElementById("bilikVoterNama").textContent = res.nama;
+      const rumahEl = document.getElementById("bilikVoterRumah");
+      if (res.noRumah && String(res.noRumah).trim() !== "" && String(res.noRumah).trim() !== "-") {
+        rumahEl.textContent = "Alamat: " + res.noRumah;
+        rumahEl.classList.remove("hidden");
+      } else {
+        rumahEl.classList.add("hidden");
+      }
+
+      document.getElementById("bilikStepToken").classList.add("hidden");
+      document.getElementById("bilikStepVoting").classList.remove("hidden");
+      hideBilikAlert();
+    }
+
+    /**
+     * Modal Konfirmasi Coblos
+     */
+    function openConfirmModal() {
+      if (!LOCAL_STATE.selectedCandidateNo) return;
+      const cand = LOCAL_STATE.candidates.find(c => c.noUrut === LOCAL_STATE.selectedCandidateNo);
+      if (!cand) return;
+
+      document.getElementById("confirmCandNama").textContent = cand.nama;
+      document.getElementById("confirmCandNo").textContent = "Nomor Urut 0" + cand.noUrut;
+      document.getElementById("modalConfirmVote").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("modalConfirmVote").classList.add("hidden");
+    }
+
     /**
      * Eksekusi Pengiriman Suara
      */
@@ -212,7 +886,39 @@
         }, 500);
       }
     }
-<!-- ... existing code ... -->
+
+    function handleVoteSuccess(resp) {
+      if (!resp.success) {
+        showBilikAlert(resp.message, "danger");
+        return;
+      }
+
+      document.getElementById("bilikStepVoting").classList.add("hidden");
+      document.getElementById("bilikStepSuccess").classList.remove("hidden");
+
+      document.getElementById("succVoterNama").textContent = resp.namaPemilih || LOCAL_STATE.currentVoter.nama;
+      document.getElementById("succBallotId").textContent = resp.ballotId;
+      document.getElementById("succWaktu").textContent = resp.waktu;
+
+      refreshQuickCount();
+    }
+
+    function resetBilikSuara() {
+      LOCAL_STATE.currentVoter = null;
+      LOCAL_STATE.selectedCandidateNo = null;
+
+      document.getElementById("bilikStepVoting").classList.add("hidden");
+      document.getElementById("bilikStepSuccess").classList.add("hidden");
+      document.getElementById("bilikStepToken").classList.remove("hidden");
+      document.getElementById("inputTokenBilik").value = "";
+
+      document.querySelectorAll(".kandidat-card").forEach(el => el.classList.remove("selected"));
+      document.getElementById("btnCoblosFinal").disabled = true;
+      document.getElementById("labelPilihanKandidat").textContent = "Belum memilih calon";
+
+      switchTab('beranda');
+    }
+
     /**
      * Hitung & Render Hasil Live Quick Count
      */
@@ -275,7 +981,29 @@
         </div>
       `).join("");
     }
-<!-- ... existing code ... -->
+
+    /**
+     * Fitur Panel Admin
+     */
+    const ADMIN_PASSWORD_DEFAULT = "HDwebcam@123";
+
+    function openAdminModal() {
+      const err = document.getElementById("adminErrorMsg");
+      if (err) err.classList.add("hidden");
+      document.getElementById("adminPin").value = "";
+      document.getElementById("modalAdmin").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPin").focus(), 150);
+    }
+
+    function closeAdminModal() {
+      document.getElementById("modalAdmin").classList.add("hidden");
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("adminPin");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
     function verifyAdminPin() {
       const pin = document.getElementById("adminPin").value.trim();
       const errEl = document.getElementById("adminErrorMsg");
@@ -373,4 +1101,53 @@
         closeAdminModal();
       }
     }
-<!-- ... existing code ... -->
+
+    function applyElectionStatusUI(status) {
+      const badge = document.getElementById("badgePemilihan");
+      badge.textContent = status === "BUKA" ? "PEMILIHAN DIBUKA" : "PEMILIHAN DITUTUP";
+      badge.className = status === "BUKA" 
+        ? "px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 tracking-wide uppercase"
+        : "px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 tracking-wide uppercase";
+      document.getElementById("adminCurrentStatusText").textContent = status;
+    }
+
+    /**
+     * Alert UI Helper
+     */
+    function showBilikAlert(msg, type = "info") {
+      const banner = document.getElementById("bilikAlert");
+      const text = document.getElementById("bilikAlertMsg");
+      const icon = document.getElementById("bilikAlertIcon");
+
+      banner.className = "p-4 rounded-xl text-xs sm:text-sm font-medium border flex items-start gap-3 max-w-4xl mx-auto";
+      if (type === "danger") {
+        banner.classList.add("bg-rose-50", "border-rose-200", "text-rose-700");
+        icon.textContent = "⚠️";
+      } else {
+        banner.classList.add("bg-blue-50", "border-blue-200", "text-blue-700");
+        icon.textContent = "ℹ️";
+      }
+      text.innerHTML = msg;
+      banner.classList.remove("hidden");
+    }
+    function hideBilikAlert() {
+      document.getElementById("bilikAlert").classList.add("hidden");
+    }
+
+    function setLoading(btnId, txtId, spinnerId, isLoading, defaultTxt) {
+      const btn = document.getElementById(btnId);
+      const txt = document.getElementById(txtId);
+      const spinner = document.getElementById(spinnerId);
+      if (isLoading) {
+        btn.disabled = true;
+        txt.textContent = defaultTxt;
+        spinner.classList.remove("hidden");
+      } else {
+        btn.disabled = false;
+        txt.textContent = defaultTxt;
+        spinner.classList.add("hidden");
+      }
+    }
+  </script>
+</body>
+</html>
